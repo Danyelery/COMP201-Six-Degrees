@@ -4,115 +4,116 @@ public class MyHashTable<K, V> {
     private static final int DEFAULT_CAPACITY = 17;
     private static final int DEFAULT_PRIME = 109345121;
 
-    private int n = 0;
-    private int capacity;
-    private int prime;
-    private long scale;
-    private long shift;
-    private Object[] table;
-
-    private class Entry {
+    private static class Entry<K, V> {
         private K key;
         private V value;
-        private Entry next;
+        private Entry<K, V> next;
 
-        private Entry(K key, V value) {
+        private Entry(K key, V value, Entry<K, V> next) {
             this.key = key;
             this.value = value;
+            this.next = next;
         }
     }
 
-        public MyHashTable() {
+    private int n = 0;
+    private int prime;
+    private long scale;
+    private long shift;
+    private Entry<K, V>[] table;
+
+    public MyHashTable() {
         this(DEFAULT_CAPACITY);
     }
 
-        public MyHashTable(int cap) {
+    public MyHashTable(int cap) {
         this(cap, DEFAULT_PRIME);
     }
 
-        public MyHashTable(int cap, int p) {
+    public MyHashTable(int cap, int p) {
         if (cap <= 0) {
             throw new IllegalArgumentException("Capacity must be positive.");
         }
         if (p <= 1) {
             throw new IllegalArgumentException("Prime factor must be greater than 1.");
         }
-        this.prime = p;
-        this.capacity = cap;
+        prime = p;
         Random rand = new Random();
-        this.scale = rand.nextInt(prime - 1) + 1;
-        this.shift = rand.nextInt(prime);
-        createTable();
+        scale = rand.nextInt(prime - 1) + 1;
+        shift = rand.nextInt(prime);
+        table = createTable(cap);
     }
 
-    private void createTable() {
-        table = new Object[capacity];
+    @SuppressWarnings("unchecked")
+    private Entry<K, V>[] createTable(int cap) {
+        return (Entry<K, V>[]) new Entry[cap];
     }
 
     private int hashValue(K key) {
-        if (key == null) {
-            throw new IllegalArgumentException("Key cannot be null.");
-        }
         long h = Math.abs((long) key.hashCode());
-        return (int) (((h * scale + shift) % prime) % capacity);
+        return (int) (((h * scale + shift) % prime) % table.length);
     }
 
-        public int size() {
+    public int size() {
         return n;
     }
 
-        public boolean isEmpty() {
+    public boolean isEmpty() {
         return n == 0;
     }
 
-        public V get(K key) {
-        if (key == null) {
-            return null;
-        }
-        Entry entry = findEntry(key, hashValue(key));
-        return entry != null ? entry.value : null;
-    }
-
-        public boolean containsKey(K key) {
-        if (key == null) {
-            return false;
-        }
-        return findEntry(key, hashValue(key)) != null;
-    }
-
-        public V put(K key, V value) {
-        if (key == null) {
-            throw new IllegalArgumentException("Key cannot be null.");
-        }
-        int index = hashValue(key);
-        Entry existing = findEntry(key, index);
-        if (existing != null) {
-            V oldValue = existing.value;
-            existing.value = value;
-            return oldValue;
-        }
-
-        Entry newEntry = new Entry(key, value);
-        @SuppressWarnings("unchecked")
-        Entry head = (Entry) table[index];
-        newEntry.next = head;
-        table[index] = newEntry;
-        n++;
-
-        if (n > capacity / 2) {
-            resize(Math.max(3, 2 * capacity - 1));
+    private Entry<K, V> findEntry(K key, int index) {
+        Entry<K, V> current = table[index];
+        while (current != null) {
+            if (current.key.equals(key)) {
+                return current;
+            }
+            current = current.next;
         }
         return null;
     }
 
-        public V remove(K key) {
+    public V get(K key) {
         if (key == null) {
             return null;
         }
+        Entry<K, V> entry = findEntry(key, hashValue(key));
+        return entry == null ? null : entry.value;
+    }
+
+    public boolean containsKey(K key) {
+        return key != null && findEntry(key, hashValue(key)) != null;
+    }
+
+    public V put(K key, V value) {
+        if (key == null) {
+            throw new IllegalArgumentException("Key cannot be null.");
+        }
+
         int index = hashValue(key);
-        @SuppressWarnings("unchecked")
-        Entry current = (Entry) table[index];
-        Entry prev = null;
+        Entry<K, V> entry = findEntry(key, index);
+        if (entry != null) {
+            V oldValue = entry.value;
+            entry.value = value;
+            return oldValue;
+        }
+
+        table[index] = new Entry<>(key, value, table[index]);
+        n++;
+        if (n > table.length / 2) {
+            resize();
+        }
+        return null;
+    }
+
+    public V remove(K key) {
+        if (key == null) {
+            return null;
+        }
+
+        int index = hashValue(key);
+        Entry<K, V> current = table[index];
+        Entry<K, V> prev = null;
 
         while (current != null) {
             if (current.key.equals(key)) {
@@ -130,42 +131,26 @@ public class MyHashTable<K, V> {
         return null;
     }
 
-        public Object[] keys() {
+    public Object[] keys() {
         Object[] result = new Object[n];
-        int idx = 0;
-        for (int i = 0; i < capacity; i++) {
-            @SuppressWarnings("unchecked")
-            Entry current = (Entry) table[i];
+        int i = 0;
+        for (Entry<K, V> head : table) {
+            Entry<K, V> current = head;
             while (current != null) {
-                result[idx++] = current.key;
+                result[i++] = current.key;
                 current = current.next;
             }
         }
         return result;
     }
 
-    private Entry findEntry(K key, int index) {
-        @SuppressWarnings("unchecked")
-        Entry current = (Entry) table[index];
-        while (current != null) {
-            if (current.key.equals(key)) {
-                return current;
-            }
-            current = current.next;
-        }
-        return null;
-    }
-
-    private void resize(int newCap) {
-        Object[] oldTable = table;
-        int oldCap = capacity;
-        capacity = newCap;
-        createTable();
+    private void resize() {
+        Entry<K, V>[] oldTable = table;
+        table = createTable(Math.max(3, 2 * oldTable.length - 1));
         n = 0;
 
-        for (int i = 0; i < oldCap; i++) {
-            @SuppressWarnings("unchecked")
-            Entry current = (Entry) oldTable[i];
+        for (Entry<K, V> head : oldTable) {
+            Entry<K, V> current = head;
             while (current != null) {
                 put(current.key, current.value);
                 current = current.next;
