@@ -48,6 +48,10 @@ public class SearchResult {
         return new SearchResult(Status.INVALID_INPUT, new int[0], new int[0], -1, 0, 0L, message);
     }
 
+    public static SearchResult invalid(long elapsedNanos) {
+        return new SearchResult(Status.INVALID_INPUT, new int[0], new int[0], -1, 0, elapsedNanos, null);
+    }
+
     public Status getStatus() {
         return status;
     }
