@@ -1,7 +1,7 @@
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Path;
 import java.util.Locale;
-import java.util.function.IntFunction;
 
 // Finds the most central actors of a sample and the Bacon numbers.
 //
@@ -134,23 +134,21 @@ public class HollywoodAnalysis {
     }
 
     // Runs the whole analysis, prints it and writes the three CSV files.
-    // The prefix is added to the file names, so a demo run cannot replace real results.
-    public void run(int centerId, int sampleSize, IntFunction<String> names, String prefix)
-            throws IOException {
+    public void run(int centerId, int sampleSize) throws IOException {
         int[] sample = chooseSample(centerId, sampleSize);
         Candidate[] ranking = rank(sample);
 
         System.out.println("Sample size: " + sample.length);
         System.out.println("Lowest average distances in the sample:");
 
-        try (PrintWriter top = new PrintWriter(prefix + "merkez_ilk10.csv", "UTF-8");
-             PrintWriter all = new PrintWriter(prefix + "orneklem.csv", "UTF-8")) {
+        try (PrintWriter top = new PrintWriter("merkez_ilk10.csv", "UTF-8");
+             PrintWriter all = new PrintWriter("orneklem.csv", "UTF-8")) {
             top.println("rank,actor_id,name,average_distance,reached_actors");
             all.println("rank,actor_id,name,co_stars,average_distance,reached_actors");
 
             for (int i = 0; i < ranking.length; i++) {
                 Candidate c = ranking[i];
-                String name = names.apply(c.actorId);
+                String name = graph.getActor(c.actorId).getName();
                 String average = String.format(Locale.US, "%.4f", c.average);
 
                 all.println((i + 1) + "," + c.actorId + "," + quote(name) + ","
@@ -172,9 +170,9 @@ public class HollywoodAnalysis {
         int[] counts = distanceCounts(centerId);
         int unreachable = graph.actorCount();
 
-        System.out.println("Distances from " + names.apply(centerId) + ":");
+        System.out.println("Distances from " + graph.getActor(centerId).getName() + ":");
 
-        try (PrintWriter out = new PrintWriter(prefix + "bacon_dagilimi.csv", "UTF-8")) {
+        try (PrintWriter out = new PrintWriter("bacon_dagilimi.csv", "UTF-8")) {
             out.println("distance,actor_count");
             for (int d = 0; d < counts.length; d++) {
                 out.println(d + "," + counts[d]);
@@ -191,11 +189,27 @@ public class HollywoodAnalysis {
         return "\"" + text.replace("\"", "\"\"") + "\"";
     }
 
-    // Runs the analysis on the small demo graph with A as the center.
-    // TODO: use the real graph and Kevin Bacon's ID when DatasetLoader is ready.
+    // Finds the only actor with this name. Stops if the name is missing or shared,
+    // because the analysis must not use the wrong person.
+    private static Actor findOnlyActor(Graph graph, String name) {
+        MyLinkedList<Actor> matches = graph.findActors(name);
+        if (matches.size() != 1) {
+            throw new IllegalStateException(
+                    "Expected one actor named " + name + ", found " + matches.size());
+        }
+        return matches.iterator().next();
+    }
+
+    // Uses all movies. Another file path can be given as the first argument.
     public static void main(String[] args) throws IOException {
-        HollywoodAnalysis analysis = new HollywoodAnalysis(DemoGraph.build());
-        analysis.run(1, DEFAULT_SAMPLE_SIZE,
-                id -> String.valueOf((char) ('A' + id - 1)), "demo_");
+        Path file = Path.of(args.length == 0 ? "data/credits_clean.tsv" : args[0]);
+        Graph graph = new DatasetLoader().load(file);
+        Actor bacon = findOnlyActor(graph, "Kevin Bacon");
+
+        System.out.println(bacon.getName() + " has ID " + bacon.getId());
+
+        long begin = System.nanoTime();
+        new HollywoodAnalysis(graph).run(bacon.getId(), DEFAULT_SAMPLE_SIZE);
+        System.out.println("Analysis time: " + (System.nanoTime() - begin) / 1_000_000 + " ms");
     }
 }
