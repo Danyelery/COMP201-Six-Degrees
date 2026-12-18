@@ -26,8 +26,8 @@ public class DFS implements SearchAlgorithm {
         }
 
         MyStack open = new MyStack();
-        MyHashTable<Boolean> closed = new MyHashTable<>();
-        MyHashTable<Step> previous = new MyHashTable<>();
+        MyHashTable<Integer, Boolean> closed = new MyHashTable<>();
+        MyHashTable<Integer, Step> previous = new MyHashTable<>();
 
         int expanded = 0;
 
@@ -86,7 +86,7 @@ public class DFS implements SearchAlgorithm {
     }
 
     // Builds the path from the starting actor to the target actor.
-    private SearchResult buildResult(MyHashTable<Step> previous,
+    private SearchResult buildResult(MyHashTable<Integer, Step> previous,
             int start, int target,
             int expanded, long begin) {
 
