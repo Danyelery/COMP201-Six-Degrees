@@ -1,6 +1,6 @@
 
-import javax.swing.*;
 import java.awt.*;
+import javax.swing.*;
 
 // The window: choose an algorithm, type two actors, see the chain.
 public class UserInterface extends JPanel {
@@ -88,7 +88,15 @@ public class UserInterface extends JPanel {
             return -1;
         }
 
-        int[] ids = graph.findActors(name);
+        // Copies the matching actors' ids into an array.
+        MyLinkedList<Actor> found = graph.findActors(name);
+        int[] ids = new int[found.size()];
+        int count = 0;
+
+        for (Actor actor : found) {
+            ids[count] = actor.getId();
+            count++;
+        }
 
         if (ids.length == 0) {
             output.setText("Actor not found: " + name);
@@ -105,7 +113,7 @@ public class UserInterface extends JPanel {
 
         for (int i = 0; i < ids.length; i++) {
             options[i] = "ID " + ids[i]
-                    + " - " + graph.sampleMovie(ids[i]);
+                    + " - " + sampleMovie(ids[i]);
         }
 
         Object picked = JOptionPane.showInputDialog(
@@ -134,36 +142,54 @@ public class UserInterface extends JPanel {
 
         String text = algorithm + "\n\n";
 
-        if (result.status == SearchResult.Status.INVALID_INPUT) {
+        if (result.getStatus() == SearchResult.Status.INVALID_INPUT) {
             return text + "Invalid actor ID.";
         }
 
-        if (result.status == SearchResult.Status.NOT_FOUND) {
+        if (result.getStatus() == SearchResult.Status.NOT_FOUND) {
 
             text += "No connection between these actors.\n";
 
         } else {
 
-            text += "Chain length: " + result.length() + "\n\n";
+            text += "Chain length: " + result.getLinkCount() + "\n\n";
 
-            text += graph.actorName(result.actorIds[0]) + "\n";
+            text += actorName(graph, result.getActorPath()[0]) + "\n";
 
-            for (int i = 0; i < result.length(); i++) {
+            for (int i = 0; i < result.getLinkCount(); i++) {
 
-                text += " -> " + graph.movieTitle(result.movieIds[i]);
+                text += " -> " + movieTitle(graph, result.getMoviePath()[i]);
 
                 text += " -> "
-                        + graph.actorName(result.actorIds[i + 1])
+                        + actorName(graph, result.getActorPath()[i + 1])
                         + "\n";
             }
         }
 
         // Converts nanoseconds to milliseconds.
-        double time = result.nanos / 1000000.0;
+        double time = result.getElapsedNanos() / 1000000.0;
 
-        text += "\nExplored actors: " + result.expanded;
+        text += "\nExplored actors: " + result.getExpandedNodes();
         text += "\nExecution time: " + time + " ms";
 
         return text;
+    }
+
+    // Returns the actor's name from its id.
+    private static String actorName(Graph graph, int id) {
+        return graph.getActor(id).getName();
+    }
+
+    // Returns the movie's title from its id.
+    private static String movieTitle(Graph graph, int id) {
+        return graph.getMovie(id).getTitle();
+    }
+
+    // Returns one movie of the actor, to tell same-name actors apart.
+    private String sampleMovie(int id) {
+        for (Movie movie : graph.getActor(id).getMovies()) {
+            return movie.getTitle() + " (" + movie.getYear() + ")";
+        }
+        return "no movie";
     }
 }
