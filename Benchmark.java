@@ -3,6 +3,8 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Locale;
 
 public class Benchmark {
@@ -74,6 +76,11 @@ public class Benchmark {
                 continue;
             }
 
+            SearchResult.Status bfsStatus = null;
+            int bfsLinks = -1;
+            SearchResult.Status bidirStatus = null;
+            int bidirLinks = -1;
+
             for (int a = 0; a < algorithms.length; a++) {
                 SearchAlgorithm algo = algorithms[a];
                 String algoName = algoNames[a];
@@ -85,13 +92,15 @@ public class Benchmark {
                 long totalExpanded = 0;
                 long totalNanos = 0;
                 SearchResult.Status lastStatus = null;
+                int lastLinks = -1;
                 String linkText = "";
 
                 for (int r = 1; r <= MEASURED_RUNS; r++) {
                     SearchResult res = algo.search(graph, pair.startId, pair.targetId);
                     lastStatus = res.getStatus();
+                    lastLinks = res.getLinkCount();
                     if (lastStatus == SearchResult.Status.FOUND) {
-                        linkText = String.valueOf(res.getLinkCount());
+                        linkText = String.valueOf(lastLinks);
                     } else {
                         linkText = "";
                     }
@@ -115,6 +124,14 @@ public class Benchmark {
                             res.getElapsedMillis());
                 }
 
+                if ("BFS".equals(algoName)) {
+                    bfsStatus = lastStatus;
+                    bfsLinks = lastLinks;
+                } else if ("BidirectionalBFS".equals(algoName)) {
+                    bidirStatus = lastStatus;
+                    bidirLinks = lastLinks;
+                }
+
                 double avgExpanded = (double) totalExpanded / MEASURED_RUNS;
                 double avgNanos = (double) totalNanos / MEASURED_RUNS;
                 double avgMillis = avgNanos / 1_000_000.0;
@@ -133,31 +150,49 @@ public class Benchmark {
                         avgNanos,
                         avgMillis);
             }
+
+            if (bfsStatus != null && bidirStatus != null
+                    && (bfsStatus != bidirStatus || bfsLinks != bidirLinks)) {
+                System.err.printf(
+                        "Mismatch on %s (%d -> %d): BFS=%s(%d) vs BidirectionalBFS=%s(%d)%n",
+                        datasetName,
+                        pair.startId,
+                        pair.targetId,
+                        bfsStatus,
+                        bfsLinks,
+                        bidirStatus,
+                        bidirLinks);
+            }
         }
     }
 
     public static void main(String[] args) throws IOException {
-        Graph demo = DemoGraph.build();
+        Path tsvPath = Paths.get(args.length > 0 ? args[0] : "credits_clean.tsv");
+        String pairsPath = args.length > 1 ? args[1] : "pairs.csv";
 
-        ActorPair[] demoPairs = new ActorPair[]{
-                new ActorPair(1, 6, "far"),
-                new ActorPair(1, 2, "close"),
-                new ActorPair(2, 7, "far"),
-                new ActorPair(1, 1, "same"),
-                new ActorPair(1, 24, "disconnected")
-        };
+        ActorPair[] pairs = loadPairs(pairsPath);
 
         SearchAlgorithm[] algorithms = new SearchAlgorithm[]{
+                new DFS(),
+                new BFS(),
                 new BidirectionalBFS()
         };
         String[] algoNames = new String[]{
+                "DFS",
+                "BFS",
                 "BidirectionalBFS"
         };
+
+        Graph g2010 = new DatasetLoader().load(tsvPath, 2010);
+        Graph g2000 = new DatasetLoader().load(tsvPath, 2000);
+        Graph gAll = new DatasetLoader().load(tsvPath);
 
         try (PrintWriter rawOut = new PrintWriter(new FileWriter("ham_sonuclar.csv"));
              PrintWriter summaryOut = new PrintWriter(new FileWriter("sorgu_ozeti.csv"))) {
             writeHeaders(rawOut, summaryOut);
-            runSuite("demo", demo, demoPairs, algorithms, algoNames, rawOut, summaryOut);
+            runSuite("after_2010", g2010, pairs, algorithms, algoNames, rawOut, summaryOut);
+            runSuite("after_2000", g2000, pairs, algorithms, algoNames, rawOut, summaryOut);
+            runSuite("all_movies", gAll, pairs, algorithms, algoNames, rawOut, summaryOut);
         }
 
         System.out.println("Benchmark completed: ham_sonuclar.csv and sorgu_ozeti.csv created.");
