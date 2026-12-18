@@ -1,4 +1,5 @@
 
+import java.nio.file.Path;
 import javax.swing.*;
 
 // Loads the graph and starts the program.
@@ -7,7 +8,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
 
         // Loads the real data.
-        Graph graph = Graph.load("credits_clean.tsv", 0);
+        Graph graph = new DatasetLoader().load(Path.of("credits_clean.tsv"));
 
         // Names of the search algorithms.
         String[] labels = {"DFS", "BFS", "Bidirectional BFS"};
