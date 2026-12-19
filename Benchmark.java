@@ -167,7 +167,7 @@ public class Benchmark {
     }
 
     public static void main(String[] args) throws IOException {
-        Path tsvPath = Paths.get(args.length > 0 ? args[0] : "credits_clean.tsv");
+        Path tsvPath = Paths.get(args.length > 0 ? args[0] : "data/credits_clean.tsv");
         String pairsPath = args.length > 1 ? args[1] : "pairs.csv";
 
         ActorPair[] pairs = loadPairs(pairsPath);
