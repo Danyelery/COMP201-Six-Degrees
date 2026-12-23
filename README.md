@@ -10,3 +10,26 @@ This Java project compares DFS, BFS and bidirectional BFS on a network of actors
 - Sena - DFS and user interface
 - Rana - BFS and actor centrality analysis
 - Danyel - Hash table, bidirectional BFS and performance experiments
+
+## How to run
+
+Java 11 or newer is needed. Run the commands in the project folder, because the programs read `data/credits_clean.tsv` from there.
+
+Compile:
+
+```
+javac *.java
+```
+
+Start the program:
+
+```
+java Main
+```
+
+Other programs:
+
+- `java BFSAnalysisTest` - tests for the queue, BFS, the heap and the centrality analysis
+- `java DatasetTest` - dataset and graph tests (writes `graf_ozeti.csv`)
+- `java HollywoodAnalysis` - center of Hollywood and Bacon numbers (writes `merkez_ilk10.csv`, `orneklem.csv` and `bacon_dagilimi.csv`)
+- `java Benchmark` - DFS, BFS and bidirectional BFS experiments (writes `ham_sonuclar.csv` and `sorgu_ozeti.csv`)
