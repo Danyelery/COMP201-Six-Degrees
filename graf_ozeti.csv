@@ -1,0 +1,4 @@
+dataset,movies,actors,unique_edges,adjacency_records,load_and_build_ms
+after_2010,1200,20578,702125,1404250,214
+after_2000,3289,39984,1431240,2862480,320
+all,4760,54588,1997843,3995686,453
