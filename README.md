@@ -32,4 +32,4 @@ Other programs:
 - `java BFSAnalysisTest` - tests for the queue, BFS, the heap and the centrality analysis
 - `java DatasetTest` - dataset and graph tests (writes `graf_ozeti.csv`)
 - `java HollywoodAnalysis` - center of Hollywood and Bacon numbers (writes `merkez_ilk10.csv`, `orneklem.csv` and `bacon_dagilimi.csv`)
-- `java Benchmark` - DFS, BFS and bidirectional BFS experiments (writes `ham_sonuclar.csv` and `sorgu_ozeti.csv`)
+- `java Benchmark` - DFS, BFS and bidirectional BFS experiments (writes `raw_results.csv` and `query_summary.csv`)

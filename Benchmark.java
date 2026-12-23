@@ -8,7 +8,7 @@ import java.nio.file.Paths;
 import java.util.Locale;
 
 // Runs DFS, BFS and bidirectional BFS on the three movie graphs using the shared pairs list.
-// Writes each timed run to ham_sonuclar.csv and the per-query averages to sorgu_ozeti.csv.
+// Writes each timed run to raw_results.csv and the per-query averages to query_summary.csv.
 public class Benchmark {
 
     private static final int WARMUP_RUNS = 1;
@@ -196,14 +196,14 @@ public class Benchmark {
         Graph g2000 = new DatasetLoader().load(tsvPath, 2000);
         Graph gAll = new DatasetLoader().load(tsvPath);
 
-        try (PrintWriter rawOut = new PrintWriter(new FileWriter("ham_sonuclar.csv"));
-             PrintWriter summaryOut = new PrintWriter(new FileWriter("sorgu_ozeti.csv"))) {
+        try (PrintWriter rawOut = new PrintWriter(new FileWriter("raw_results.csv"));
+             PrintWriter summaryOut = new PrintWriter(new FileWriter("query_summary.csv"))) {
             writeHeaders(rawOut, summaryOut);
             runSuite("after_2010", g2010, pairs, algorithms, algoNames, rawOut, summaryOut);
             runSuite("after_2000", g2000, pairs, algorithms, algoNames, rawOut, summaryOut);
             runSuite("all_movies", gAll, pairs, algorithms, algoNames, rawOut, summaryOut);
         }
 
-        System.out.println("Benchmark completed: ham_sonuclar.csv and sorgu_ozeti.csv created.");
+        System.out.println("Benchmark completed: raw_results.csv and query_summary.csv created.");
     }
 }
