@@ -1,11 +1,13 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+// Checks DatasetLoader and Graph on a small temp file and on all three real snapshots.
 public class DatasetTest {
     private static void check(boolean ok, String message) {
         if (!ok) throw new AssertionError(message);
     }
 
+    // Tests bad rows, duplicate credits, same-name actors, isolated nodes and year cutoffs.
     private static void smallTest() throws Exception {
         Path file = Files.createTempFile(Path.of("."), "cast", ".tsv");
         try {
@@ -33,6 +35,7 @@ public class DatasetTest {
         }
     }
 
+    // Loads one year snapshot, verifies counts and returns one CSV row for graf_ozeti.csv.
     private static String measure(int cutoff, int movies, int actors, int edges, int credits)
             throws Exception {
         DatasetLoader loader = new DatasetLoader();

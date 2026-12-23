@@ -1,3 +1,4 @@
+// Undirected actor graph stored as an adjacency list backed by MyHashTable.
 public class Graph {
 
     private static class ActorEntry {
@@ -17,6 +18,7 @@ public class Graph {
         this.maxActorId = maxActorId;
     }
 
+    // Adds an empty adjacency list for the actor if it does not exist yet.
     public void addActor(int id) {
         if (id < 0 || id > maxActorId) {
             throw new IllegalArgumentException("Invalid actor ID: " + id);
@@ -39,6 +41,7 @@ public class Graph {
         return actors.get(id).edges;
     }
 
+    // Finds the edge between two actors, or returns null if they are not connected.
     public Edge findEdge(int from, int to) {
         for (Edge edge : neighbors(from)) {
             if (edge.getNeighborId() == to) {
@@ -48,6 +51,7 @@ public class Graph {
         return null;
     }
 
+    // Adds an undirected connection between actors a and b for the given movie.
     public void addEdge(int a, int b, int movieId) {
         if (!hasActor(a) || !hasActor(b)) {
             throw new IllegalArgumentException("Actor not found: " + a + ", " + b);
@@ -86,6 +90,7 @@ public class Graph {
         return name.strip().toLowerCase(java.util.Locale.ROOT);
     }
 
+    // Returns every actor matching the given name (case-insensitive, trimmed).
     public MyLinkedList<Actor> findActors(String name) {
         MyLinkedList<Actor> matches = names.get(key(name));
         return matches == null ? new MyLinkedList<>() : matches;

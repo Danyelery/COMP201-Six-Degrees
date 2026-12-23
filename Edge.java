@@ -1,3 +1,4 @@
+// One adjacency-list edge: a neighbor actor id and the movies shared with them.
 public class Edge {
 
     private int nId;
@@ -17,6 +18,7 @@ public class Edge {
         return vids;
     }
 
+    // Records another shared movie if it is not already stored on this edge.
     public void addMovie(int movieId) {
         // Avoid duplicates
         if (!vids.contains(movieId)) {

@@ -1,3 +1,4 @@
+// Stores one actor's id, name and the movies they appeared in.
 public class Actor {
 
     private final int id;
@@ -22,6 +23,7 @@ public class Actor {
         return movies;
     }
 
+    // Called from Movie.addActor so both sides stay linked.
     public void addMovie(Movie movie) {
         movies.add(movie);
     }

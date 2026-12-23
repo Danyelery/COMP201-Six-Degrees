@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+// Reads credits_clean.tsv, applies an optional year cutoff and builds a Graph.
 public class DatasetLoader {
     private static final String HEADER =
         "movie_id\tmovie_title\tyear\tactor_id\tactor_name\tbilling_order";
@@ -22,6 +23,7 @@ public class DatasetLoader {
         rows = invalid = duplicates = 0;
         Graph graph = new Graph(Integer.MAX_VALUE);
         try (BufferedReader input = Files.newBufferedReader(file)) {
+            // Strip a UTF-8 BOM if present before validating the column header.
             String header = input.readLine();
             if (header == null || !HEADER.equals(header.replace("\uFEFF", ""))) {
                 throw new IOException("Expected the six columns of credits_clean.tsv");
@@ -29,6 +31,7 @@ public class DatasetLoader {
             String line;
             while ((line = input.readLine()) != null) {
                 rows++;
+                // Keep empty fields so malformed lines are counted properly.
                 String[] fields = line.split("\t", -1);
                 if (fields.length != 6 || fields[1].isBlank() || fields[4].isBlank()) {
                     invalid++;
@@ -52,6 +55,7 @@ public class DatasetLoader {
                 }
             }
         }
+        // Build all co-star edges once every film's cast is loaded.
         graph.connectCasts();
         return graph;
     }

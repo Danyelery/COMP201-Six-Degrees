@@ -1,9 +1,11 @@
+// Stores a movie's details and its unique cast list.
 public class Movie {
 
     private final int id;
     private final String title;
     private final int year;
     private final MyLinkedList<Actor> cast;
+    // Used to skip duplicate credits for the same actor in this movie.
     private final MyHashTable<Integer, Actor> members;
 
     public Movie(int id, String title, int year) {
@@ -30,6 +32,7 @@ public class Movie {
         return cast;
     }
 
+    // Adds the actor if not already in the cast and updates the actor's movie list.
     public boolean addActor(Actor actor) {
 
         if (members.containsKey(actor.getId())) {
