@@ -1,6 +1,9 @@
+// Common result object returned by DFS, BFS and bidirectional BFS.
+// Keeps the found chain, stats and elapsed time in one place for the UI and benchmark.
 public class SearchResult {
 
-        public enum Status {
+    // Tells whether a chain was found, no chain exists, or the input actor id was invalid.
+    public enum Status {
         FOUND,
         NOT_FOUND,
         INVALID_INPUT
@@ -14,7 +17,8 @@ public class SearchResult {
     private final long elapsedNanos;
     private final String message;
 
-        public SearchResult(
+    // Replaces null path arrays with empty arrays so callers do not hit NullPointerException.
+    public SearchResult(
             Status status,
             int[] actorPath,
             int[] moviePath,
@@ -31,7 +35,8 @@ public class SearchResult {
         this.message = message;
     }
 
-        public static SearchResult found(
+    // Helper for a successful search; link count equals the number of shared movies.
+    public static SearchResult found(
             int[] actorPath,
             int[] moviePath,
             int expandedNodes,
@@ -40,14 +45,17 @@ public class SearchResult {
         return new SearchResult(Status.FOUND, actorPath, moviePath, links, expandedNodes, elapsedNanos, null);
     }
 
-        public static SearchResult notFound(int expandedNodes, long elapsedNanos) {
+    // Helper when no path connects the two actors (linkCount is -1).
+    public static SearchResult notFound(int expandedNodes, long elapsedNanos) {
         return new SearchResult(Status.NOT_FOUND, new int[0], new int[0], -1, expandedNodes, elapsedNanos, null);
     }
 
-        public static SearchResult invalidInput(String message) {
+    // Helper for invalid input with a message for the UI.
+    public static SearchResult invalidInput(String message) {
         return new SearchResult(Status.INVALID_INPUT, new int[0], new int[0], -1, 0, 0L, message);
     }
 
+    // Overload used by the search algorithms when an actor id is not in the graph.
     public static SearchResult invalid(long elapsedNanos) {
         return new SearchResult(Status.INVALID_INPUT, new int[0], new int[0], -1, 0, elapsedNanos, null);
     }

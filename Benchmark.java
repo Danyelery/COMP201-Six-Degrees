@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Locale;
 
+// Runs DFS, BFS and bidirectional BFS on the three movie graphs using the shared pairs list.
+// Writes each timed run to ham_sonuclar.csv and the per-query averages to sorgu_ozeti.csv.
 public class Benchmark {
 
     private static final int WARMUP_RUNS = 1;
@@ -24,12 +26,13 @@ public class Benchmark {
         }
     }
 
+    // Reads start_id,target_id,category rows into a growing plain array (no ArrayList).
     public static ActorPair[] loadPairs(String path) throws IOException {
         ActorPair[] pairs = new ActorPair[64];
         int count = 0;
 
         try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
-            String line = reader.readLine();
+            String line = reader.readLine(); // skip header
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
                 if (line.isEmpty()) {
@@ -62,6 +65,7 @@ public class Benchmark {
         summaryOut.println("dataset,start_id,target_id,category,algorithm,status,link_count,avg_expanded_nodes,avg_elapsed_nanos,avg_elapsed_ms");
     }
 
+    // Runs every pair and algorithm on one graph and records raw and averaged results.
     public static void runSuite(
             String datasetName,
             Graph graph,
@@ -85,6 +89,7 @@ public class Benchmark {
                 SearchAlgorithm algo = algorithms[a];
                 String algoName = algoNames[a];
 
+                // Unmeasured warm-up run so the JVM finishes JIT compiling before timing.
                 for (int w = 0; w < WARMUP_RUNS; w++) {
                     algo.search(graph, pair.startId, pair.targetId);
                 }
@@ -99,6 +104,7 @@ public class Benchmark {
                     SearchResult res = algo.search(graph, pair.startId, pair.targetId);
                     lastStatus = res.getStatus();
                     lastLinks = res.getLinkCount();
+                    // Keep link_count blank for unreachable pairs as agreed in the project plan.
                     if (lastStatus == SearchResult.Status.FOUND) {
                         linkText = String.valueOf(lastLinks);
                     } else {
@@ -108,6 +114,7 @@ public class Benchmark {
                     totalExpanded += res.getExpandedNodes();
                     totalNanos += res.getElapsedNanos();
 
+                    // Use Locale.US so decimals always use a dot instead of a comma.
                     rawOut.printf(
                             Locale.US,
                             "%s,%d,%d,%s,%s,%d,%s,%s,%d,%d,%.6f%n",
@@ -151,6 +158,7 @@ public class Benchmark {
                         avgMillis);
             }
 
+            // Sanity check: BFS and bidirectional BFS should always agree on shortest distance.
             if (bfsStatus != null && bidirStatus != null
                     && (bfsStatus != bidirStatus || bfsLinks != bidirLinks)) {
                 System.err.printf(
@@ -183,6 +191,7 @@ public class Benchmark {
                 "BidirectionalBFS"
         };
 
+        // Load each year snapshot with a fresh DatasetLoader so graphs stay independent.
         Graph g2010 = new DatasetLoader().load(tsvPath, 2010);
         Graph g2000 = new DatasetLoader().load(tsvPath, 2000);
         Graph gAll = new DatasetLoader().load(tsvPath);

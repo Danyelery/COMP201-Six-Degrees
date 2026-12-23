@@ -1,9 +1,12 @@
 import java.util.Random;
 
+// Our own hash table based on Chapter 10 (separate chaining + MAD compression).
+// Replaces Java's HashMap and HashSet across the project.
 public class MyHashTable<K, V> {
     private static final int DEFAULT_CAPACITY = 17;
     private static final int DEFAULT_PRIME = 109345121;
 
+    // One node in a bucket's linked list.
     private static class Entry<K, V> {
         private K key;
         private V value;
@@ -30,6 +33,7 @@ public class MyHashTable<K, V> {
         this(cap, DEFAULT_PRIME);
     }
 
+    // Picks random scale and shift values for the MAD compression formula.
     public MyHashTable(int cap, int p) {
         if (cap <= 0) {
             throw new IllegalArgumentException("Capacity must be positive.");
@@ -44,11 +48,14 @@ public class MyHashTable<K, V> {
         table = createTable(cap);
     }
 
+    // Only place where we cast because Java does not allow new Entry<K, V>[cap].
     @SuppressWarnings("unchecked")
     private Entry<K, V>[] createTable(int cap) {
         return (Entry<K, V>[]) new Entry[cap];
     }
 
+    // Maps a key to a bucket index with MAD compression.
+    // Cast to long first so Integer.MIN_VALUE and large products do not overflow.
     private int hashValue(K key) {
         long h = Math.abs((long) key.hashCode());
         return (int) (((h * scale + shift) % prime) % table.length);
@@ -62,6 +69,7 @@ public class MyHashTable<K, V> {
         return n == 0;
     }
 
+    // Walks the chain at table[index] and returns the matching entry, or null.
     private Entry<K, V> findEntry(K key, int index) {
         Entry<K, V> current = table[index];
         while (current != null) {
@@ -85,6 +93,8 @@ public class MyHashTable<K, V> {
         return key != null && findEntry(key, hashValue(key)) != null;
     }
 
+    // Updates the value if the key already exists, otherwise inserts at the head.
+    // Grows the table when load factor goes over 0.5 to keep lookups close to O(1).
     public V put(K key, V value) {
         if (key == null) {
             throw new IllegalArgumentException("Key cannot be null.");
@@ -106,6 +116,7 @@ public class MyHashTable<K, V> {
         return null;
     }
 
+    // Unlinks the entry with the given key and returns its value, or null if missing.
     public V remove(K key) {
         if (key == null) {
             return null;
@@ -131,6 +142,7 @@ public class MyHashTable<K, V> {
         return null;
     }
 
+    // Collects all keys into a plain array so we avoid using ArrayList.
     public Object[] keys() {
         Object[] result = new Object[n];
         int i = 0;
@@ -144,6 +156,7 @@ public class MyHashTable<K, V> {
         return result;
     }
 
+    // Allocates a larger bucket array and re-inserts all existing entries.
     private void resize() {
         Entry<K, V>[] oldTable = table;
         table = createTable(Math.max(3, 2 * oldTable.length - 1));
