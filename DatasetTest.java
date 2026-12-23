@@ -35,7 +35,7 @@ public class DatasetTest {
         }
     }
 
-    // Loads one year snapshot, verifies counts and returns one CSV row for graf_ozeti.csv.
+    // Loads one year snapshot, verifies counts and returns one CSV row for graph_summary.csv.
     private static String measure(int cutoff, int movies, int actors, int edges, int credits)
             throws Exception {
         DatasetLoader loader = new DatasetLoader();
@@ -70,7 +70,7 @@ public class DatasetTest {
         csv += measure(2000, 3289, 39984, 1431240, 1457874);
         csv += measure(0, 4760, 54588, 1997843, 2035196);
         System.out.print(csv);
-        Files.writeString(Path.of("graf_ozeti.csv"), csv);
+        Files.writeString(Path.of("graph_summary.csv"), csv);
         System.out.println("All dataset checks passed.");
     }
 }

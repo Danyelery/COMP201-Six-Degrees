@@ -141,8 +141,8 @@ public class HollywoodAnalysis {
         System.out.println("Sample size: " + sample.length);
         System.out.println("Lowest average distances in the sample:");
 
-        try (PrintWriter top = new PrintWriter("merkez_ilk10.csv", "UTF-8");
-             PrintWriter all = new PrintWriter("orneklem.csv", "UTF-8")) {
+        try (PrintWriter top = new PrintWriter("centrality_top10.csv", "UTF-8");
+             PrintWriter all = new PrintWriter("sample.csv", "UTF-8")) {
             top.println("rank,actor_id,name,average_distance,reached_actors");
             all.println("rank,actor_id,name,co_stars,average_distance,reached_actors");
 
@@ -172,7 +172,7 @@ public class HollywoodAnalysis {
 
         System.out.println("Distances from " + graph.getActor(centerId).getName() + ":");
 
-        try (PrintWriter out = new PrintWriter("bacon_dagilimi.csv", "UTF-8")) {
+        try (PrintWriter out = new PrintWriter("bacon_distribution.csv", "UTF-8")) {
             out.println("distance,actor_count");
             for (int d = 0; d < counts.length; d++) {
                 out.println(d + "," + counts[d]);
