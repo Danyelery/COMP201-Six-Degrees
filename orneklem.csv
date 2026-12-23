@@ -1,0 +1,51 @@
+rank,actor_id,name,co_stars,average_distance,reached_actors
+1,2231,"Samuel L. Jackson",1899,2.1937,53889
+2,62,"Bruce Willis",1366,2.2333,53889
+3,192,"Morgan Freeman",1597,2.2405,53889
+4,1892,"Matt Damon",1395,2.2559,53889
+5,380,"Robert De Niro",1467,2.2630,53889
+6,3896,"Liam Neeson",1331,2.2668,53889
+7,7447,"Alec Baldwin",1130,2.2819,53889
+8,5293,"Willem Dafoe",1198,2.2843,53889
+9,887,"Owen Wilson",1279,2.2850,53889
+10,2283,"Stanley Tucci",1016,2.2854,53889
+11,13242,"Paul Giamatti",1200,2.2915,53889
+12,287,"Brad Pitt",1067,2.2959,53889
+13,64,"Gary Oldman",1177,2.2986,53889
+14,1230,"John Goodman",1016,2.3034,53889
+15,85,"Johnny Depp",1093,2.3120,53889
+16,4690,"Christopher Walken",1069,2.3142,53889
+17,884,"Steve Buscemi",926,2.3168,53889
+18,500,"Tom Cruise",1161,2.3199,53889
+19,880,"Ben Affleck",1021,2.3233,53889
+20,886,"William Fichtner",945,2.3275,53889
+21,18999,"J.K. Simmons",1051,2.3308,53889
+22,7624,"Stan Lee",1511,2.3310,53889
+23,13240,"Mark Wahlberg",959,2.3324,53889
+24,16851,"Josh Brolin",883,2.3414,53889
+25,1241,"John Turturro",960,2.3475,53889
+26,3,"Harrison Ford",1066,2.3480,53889
+27,3895,"Michael Caine",1171,2.3485,53889
+28,6193,"Leonardo DiCaprio",961,2.3493,53889
+29,3894,"Christian Bale",986,2.3514,53889
+30,5292,"Denzel Washington",911,2.3519,53889
+31,23659,"Will Ferrell",992,2.3567,53889
+32,1245,"Scarlett Johansson",1080,2.3570,53889
+33,1896,"Don Cheadle",881,2.3636,53889
+34,1532,"Bill Murray",916,2.3651,53889
+35,3223,"Robert Downey Jr.",1044,2.3667,53889
+36,103,"Mark Ruffalo",940,2.3686,53889
+37,38673,"Channing Tatum",1005,2.3739,53889
+38,6968,"Hugh Jackman",1192,2.3742,53889
+39,53650,"Anthony Mackie",988,2.3749,53889
+40,934,"Russell Crowe",978,2.3774,53889
+41,17051,"James Franco",992,2.3791,53889
+42,9281,"Elizabeth Banks",1218,2.3820,53889
+43,7399,"Ben Stiller",881,2.3849,53889
+44,21007,"Jonah Hill",963,2.3885,53889
+45,1813,"Anne Hathaway",945,2.4076,53889
+46,4724,"Kevin Bacon",666,2.4197,53889
+47,388,"Jim Broadbent",977,2.4203,53889
+48,6162,"Paul Bettany",874,2.4219,53889
+49,29214,"Anne Fletcher",1502,2.4589,53889
+50,1283,"Helena Bonham Carter",936,2.4688,53889
