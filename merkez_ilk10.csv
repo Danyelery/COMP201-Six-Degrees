@@ -1,0 +1,11 @@
+rank,actor_id,name,average_distance,reached_actors
+1,2231,"Samuel L. Jackson",2.1937,53889
+2,62,"Bruce Willis",2.2333,53889
+3,192,"Morgan Freeman",2.2405,53889
+4,1892,"Matt Damon",2.2559,53889
+5,380,"Robert De Niro",2.2630,53889
+6,3896,"Liam Neeson",2.2668,53889
+7,7447,"Alec Baldwin",2.2819,53889
+8,5293,"Willem Dafoe",2.2843,53889
+9,887,"Owen Wilson",2.2850,53889
+10,2283,"Stanley Tucci",2.2854,53889
